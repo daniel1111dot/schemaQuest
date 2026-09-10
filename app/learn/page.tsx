@@ -1,0 +1,6 @@
+import { LessonPath } from '@/components/lesson-path'
+import { futureModules, lessons, modules } from '@/lib/curriculum'
+
+export default function Learn() {
+  return <><section className="page-heading"><div><p className="eyebrow">The learning path</p><h1>From the first row<br />to the bigger picture.</h1><p>Start with the foundations. Build your understanding as you go.</p></div></section>{modules.map((module, index) => { const count = lessons.filter((lesson) => lesson.moduleId === module.id).length; return <section className="module-section" key={module.id}><div className="section-heading"><div><p className="eyebrow">Module 0{index + 1} · Available now</p><h2>{module.title}</h2><p>{module.description}</p></div><span className="soft-tag">{count} short lessons</span></div><LessonPath moduleId={module.id} /></section> })}{futureModules.length > 0 && <details className="roadmap-disclosure"><summary><span><strong>Coming next</strong><small>{futureModules.length} modules in the roadmap</small></span><span className="summary-action">View roadmap</span></summary><ol>{futureModules.map((title, index) => <li key={title}><span>0{index + modules.length + 1}</span>{title}</li>)}</ol><p>Roadmap modules are being developed and are not yet playable.</p></details>}</>
+}
