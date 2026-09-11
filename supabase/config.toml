@@ -1,6 +1,6 @@
 project_id = "schema-quest"
 
 [auth]
-site_url = "http://localhost:3001"
-additional_redirect_urls = ["http://127.0.0.1:3001", "http://localhost:3001"]
+site_url = "https://schemaquest.pages.dev"
+additional_redirect_urls = ["http://127.0.0.1:3001", "http://localhost:3001", "https://schemaquest.pages.dev", "https://*.schemaquest.pages.dev"]
 minimum_password_length = 8
