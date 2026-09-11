@@ -20,7 +20,9 @@ function loadSqlJs() {
 
 type Result = { columns: string[]; rows: string[][] }
 
-export function SqlSandboxQuestion({ exercise, disabled, onRun }: {
+export function SqlSandboxQuestion({ exercise, disabled, onRun, storageKey, guestStorageKey }: {
+  guestStorageKey: string
+  storageKey: string
   exercise: SqlQueryExercise
   disabled: boolean
   onRun: (canonicalAnswer: string) => void
@@ -33,6 +35,8 @@ export function SqlSandboxQuestion({ exercise, disabled, onRun }: {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [result, setResult] = useState<Result | null>(null)
   const [queryError, setQueryError] = useState<string | null>(null)
+
+  const runRef = useRef(() => {})
 
   function seed(SQL: SqlJsStatic) {
     db.current?.close()
@@ -54,13 +58,17 @@ export function SqlSandboxQuestion({ exercise, disabled, onRun }: {
 
   useEffect(() => {
     if (!ready || !editorHost.current || view.current) return
+    let draft = exercise.starterQuery
+    try { draft = sessionStorage.getItem(storageKey) ?? sessionStorage.getItem(guestStorageKey) ?? draft } catch {}
     view.current = new EditorView({
       parent: editorHost.current,
       state: EditorState.create({
-        doc: exercise.starterQuery,
+        doc: draft,
         extensions: [
-          basicSetup, sql(), readOnly.current.of(EditorState.readOnly.of(disabled)),
-          keymap.of([{ key: 'Mod-Enter', run: () => { runQuery(); return true } }]),
+          EditorView.contentAttributes.of({ 'aria-label': 'SQL query editor', 'aria-describedby': `${exercise.id}-prompt ${exercise.id}-help` }),
+          EditorView.updateListener.of((update) => { if (update.docChanged) { try { sessionStorage.setItem(storageKey, update.state.doc.toString()) } catch {} } }),
+          basicSetup, sql(), readOnly.current.of([EditorState.readOnly.of(disabled), EditorView.contentAttributes.of({ 'aria-readonly': String(disabled) })]),
+          keymap.of([{ key: 'Mod-Enter', run: () => { runRef.current(); return true } }]),
         ],
       }),
     })
@@ -69,7 +77,7 @@ export function SqlSandboxQuestion({ exercise, disabled, onRun }: {
   }, [ready])
 
   useEffect(() => {
-    view.current?.dispatch({ effects: readOnly.current.reconfigure(EditorState.readOnly.of(disabled)) })
+    view.current?.dispatch({ effects: readOnly.current.reconfigure([EditorState.readOnly.of(disabled), EditorView.contentAttributes.of({ 'aria-readonly': String(disabled) })]) })
   }, [disabled])
 
   function runQuery() {
@@ -87,6 +95,8 @@ export function SqlSandboxQuestion({ exercise, disabled, onRun }: {
     }
   }
 
+  runRef.current = runQuery
+
   function reset() {
     if (disabled) return
     loadSqlJs().then(seed)
@@ -96,14 +106,16 @@ export function SqlSandboxQuestion({ exercise, disabled, onRun }: {
   }
 
   return <div className="question sql-question">
-    <p className="er-prompt">{exercise.prompt}</p>
+    <p id={`${exercise.id}-prompt`} className="er-prompt">{exercise.prompt}</p>
     {loadError ? <div className="inline-save-error" role="alert">{loadError}</div> : <>
       <div className="sql-editor" ref={editorHost} />
+      <p id={`${exercise.id}-help`} className="field-note">Cmd/Ctrl + Enter runs your query. Press Escape, then Tab to leave the editor.</p>
       <div className="sql-controls">
         <button type="button" className="button primary sql-run" disabled={disabled || !ready} onClick={runQuery}><Play size={16} weight="fill" /> Run query</button>
         <button type="button" className="text-link sql-reset" disabled={disabled || !ready} onClick={reset}><ArrowCounterClockwise size={16} /> Reset</button>
       </div>
       {queryError && <div className="sql-error" role="alert"><strong>That query didn’t run.</strong><p>{queryError}</p></div>}
+      {result && <p role="status">Query returned {result.rows.length} rows.</p>}
       {result && <div className="example-table sql-result" role="region" aria-label="Query result" tabIndex={0}>
         <table><thead><tr>{result.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
           <tbody>{result.rows.length === 0 ? <tr><td colSpan={Math.max(result.columns.length, 1)}>No rows returned.</td></tr> : result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody>

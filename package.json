@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "next build --webpack",
+    "verify:ux": "node scripts/verify-ux.mjs",
     "audit:curriculum": "node scripts/audit-curriculum.mjs",
     "dev": "next dev --port 3001",
     "deploy:cloudflare": "pnpm run build && wrangler pages deploy out --project-name schemaquest",

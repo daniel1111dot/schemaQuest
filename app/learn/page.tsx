@@ -1,6 +1,20 @@
+'use client'
+import Link from 'next/link'
+import { useState } from 'react'
 import { LessonPath } from '@/components/lesson-path'
-import { futureModules, lessons, modules } from '@/lib/curriculum'
+import { useLearning } from '@/components/learning-provider'
+import { lessons, modules } from '@/lib/curriculum'
+import { nextLesson } from '@/lib/progression'
 
 export default function Learn() {
-  return <><section className="page-heading"><div><p className="eyebrow">The learning path</p><h1>From the first row<br />to the bigger picture.</h1><p>Start with the foundations. Build your understanding as you go.</p></div></section>{modules.map((module, index) => { const count = lessons.filter((lesson) => lesson.moduleId === module.id).length; return <section className="module-section" key={module.id}><div className="section-heading"><div><p className="eyebrow">Module 0{index + 1} · Available now</p><h2>{module.title}</h2><p>{module.description}</p></div><span className="soft-tag">{count} short lessons</span></div><LessonPath moduleId={module.id} /></section> })}{futureModules.length > 0 && <details className="roadmap-disclosure"><summary><span><strong>Coming next</strong><small>{futureModules.length} modules in the roadmap</small></span><span className="summary-action">View roadmap</span></summary><ol>{futureModules.map((title, index) => <li key={title}><span>0{index + modules.length + 1}</span>{title}</li>)}</ol><p>Roadmap modules are being developed and are not yet playable.</p></details>}</>
+  const { progress } = useLearning()
+  const next = nextLesson(progress)
+  const [expanded, setExpanded] = useState<string | null>(next?.moduleId ?? null)
+  return <><section className="page-heading compact-heading"><div><p className="eyebrow">The learning path</p><h1>Your foundation path.</h1></div></section>
+    {next && <Link className="button primary path-continue" href={`/learn/${next.id}`}>Continue · {next.title}</Link>}
+    <div className="module-accordion">{modules.map((module) => {
+      const items = lessons.filter((lesson) => lesson.moduleId === module.id)
+      const count = items.filter((lesson) => progress.completed.includes(lesson.id)).length
+      return <section className="module-summary" key={module.id}><h2><button aria-expanded={expanded === module.id} aria-controls={`module-${module.id}`} onClick={() => setExpanded(expanded === module.id ? null : module.id)}><span>{module.title}<small>{count}/{items.length} complete · {count === items.length ? 'Complete' : next?.moduleId === module.id ? 'Current module' : 'Upcoming'}</small></span><span aria-hidden="true">{expanded === module.id ? '−' : '+'}</span></button></h2><div id={`module-${module.id}`} hidden={expanded !== module.id}><p>{module.description}</p><LessonPath moduleId={module.id} /></div></section>
+    })}</div></>
 }
