@@ -23,6 +23,11 @@ const exercises = [
     orderMatters: true,
   },
   {
+    id: 'filter-and-order-member-loans',
+    query: "SELECT loan_id, due_date FROM loans WHERE member_id = 'M101' ORDER BY due_date DESC;",
+    orderMatters: true,
+  },
+  {
     id: 'join-loans-and-books',
     query: 'SELECT loan_id, title FROM loans JOIN books ON loans.book_id = books.book_id;',
     orderMatters: false,
@@ -31,6 +36,16 @@ const exercises = [
     id: 'join-and-filter-member',
     query: "SELECT loan_id, title FROM loans JOIN books ON loans.book_id = books.book_id WHERE loans.member_id = 'M101';",
     orderMatters: false,
+  },
+  {
+    id: 'join-loans-and-members',
+    query: 'SELECT loan_id, name FROM loans JOIN members ON loans.member_id = members.member_id;',
+    orderMatters: false,
+  },
+  {
+    id: 'join-three-tables',
+    query: 'SELECT loan_id, name, title FROM loans JOIN members ON loans.member_id = members.member_id JOIN books ON loans.book_id = books.book_id ORDER BY loan_id;',
+    orderMatters: true,
   },
 ]
 

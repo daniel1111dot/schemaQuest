@@ -1,6 +1,7 @@
 export type LessonBlock =
   | { type: 'text'; content: string }
   | { type: 'callout'; title: string; content: string }
+  | { type: 'tip'; title: string; content: string }
   | { type: 'list'; title: string; items: string[] }
   | { type: 'table'; caption: string; columns: string[]; rows: string[][] }
 
@@ -114,7 +115,7 @@ export const lessons: Lesson[] = [
     id: 'tables-rows-columns', moduleId: 'database-basics', title: 'Tables, rows, and columns',
     description: 'Discover how a library organizes its books.',
     objective: 'Recognize a table, a record, and a field in a database.',
-    duration: '7 min', prerequisite: null, xp: 20,
+    duration: '8 min', prerequisite: null, xp: 20,
     blocks: [
       { type: 'text', content: 'A database is an organized collection of data. A library can use one to keep track of its books, members, and loans. A relational database organizes that information into named tables. Each table focuses on one kind of thing or event, which makes the data easier to understand and connect.' },
       { type: 'text', content: 'The database is the larger collection; a table is one structure inside it. Our library database might contain a books table, a members table, and a loans table. Keeping these ideas separate will matter when we connect tables later.' },
@@ -123,7 +124,8 @@ export const lessons: Lesson[] = [
       { type: 'list', title: 'Read the table three ways', items: ['Across a row: collect every field that describes one book.', 'Down a column: compare the same field across all books.', 'At one cell: find one field value for one record, such as 2019 for book 102.'] },
       { type: 'text', content: 'Look at book 102. Its row tells us the title is A Map of Stars and its publication year is 2019. Reading down the title column gives us the title of every book.' },
       { type: 'text', content: 'The columns define the shape of every book record, while the number of rows can grow as books are added. Unless a query asks for a particular order, a relational database does not promise which row will appear first.' },
-      { type: 'callout', title: 'Structure before appearance', content: 'A table may look like a spreadsheet, but its meaning comes from its defined columns and data rules. The screen can sort or filter rows differently without changing which fields belong to each record.' },
+      { type: 'tip', title: 'Structure before appearance', content: 'A table may look like a spreadsheet, but its meaning comes from its defined columns and data rules. The screen can sort or filter rows differently without changing which fields belong to each record.' },
+      { type: 'list', title: 'Before adding a new column', items: ['Ask whether the value describes the same kind of record as the rest of the table.', 'Give the column one clear meaning that applies to every row.', 'Store one value in each cell; lists of values usually belong in related rows or tables.'] },
     ],
     exercises: [
       {
@@ -177,7 +179,7 @@ export const lessons: Lesson[] = [
     id: 'choosing-data-types', moduleId: 'database-basics', title: 'Give data the right type',
     description: 'Choose how a database should store each value.',
     objective: 'Distinguish text, whole numbers, and true-or-false values.',
-    duration: '7 min', prerequisite: 'tables-rows-columns', xp: 20,
+    duration: '8 min', prerequisite: 'tables-rows-columns', xp: 20,
     blocks: [
       { type: 'text', content: 'A data type describes the kind of value a field can hold. Choosing a suitable type helps a database store consistent data and work with it correctly.' },
       { type: 'table', caption: 'Four fields in our books table', columns: ['Field', 'Example value', 'Data type'], rows: [['title', 'A Map of Stars', 'Text'], ['publication_year', '2019', 'Integer'], ['is_available', 'true', 'Boolean'], ['added_on', '2026-09-09', 'Date']] },
@@ -187,6 +189,7 @@ export const lessons: Lesson[] = [
       { type: 'callout', title: 'Type affects what the database can do', content: 'A suitable type helps reject unsuitable values and gives operations the right meaning. Numbers can be calculated, dates can be compared as dates, and Boolean values express two-state facts directly.' },
       { type: 'text', content: 'Type and requiredness are separate decisions. In SQL, a Boolean column can also contain null when its value is unknown, unless the schema adds a NOT NULL rule. For our library, is_available should be required so every book has a clear true-or-false state.' },
       { type: 'text', content: 'Choosing a type is therefore a small modelling decision: it records what a value means and helps the database protect that meaning. A clear schema makes later queries and validation easier to reason about.' },
+      { type: 'tip', title: 'Choose from meaning, not appearance', content: 'Two values can look similar and need different types. 2026 may be a whole-number publication year, while “2026-09-10” is a calendar date. A code such as “00101” is text when its leading zero carries meaning.' },
     ],
     exercises: [
       {
@@ -250,7 +253,7 @@ export const lessons: Lesson[] = [
     id: 'null-values', moduleId: 'database-basics', title: 'Handling missing information',
     description: 'See how a database represents a value that isn’t known yet.',
     objective: 'Explain what null means and why it differs from zero or empty text.',
-    duration: '6 min', prerequisite: 'choosing-data-types', xp: 20,
+    duration: '7 min', prerequisite: 'choosing-data-types', xp: 20,
     blocks: [
       { type: 'text', content: 'Not every field has a value yet. A loan that is still active has no return date. A member may not have given a phone number. A database needs a way to represent “this value is not known,” separate from any ordinary value such as zero or an empty word.' },
       { type: 'table', caption: 'loans · A field can be missing', columns: ['loan_id', 'book_id', 'returned_date'], rows: [['L501', '101', 'NULL'], ['L502', '103', '2026-09-15']] },
@@ -258,8 +261,9 @@ export const lessons: Lesson[] = [
       { type: 'text', content: 'Because null is not an ordinary value, it does not behave like one in comparisons. SQL cannot test returned_date = null and get a useful answer, since null is unknown and is never considered equal to anything, including another null. Instead, a query asks whether the value IS NULL or IS NOT NULL.' },
       { type: 'list', title: 'Where null fits', items: ['An optional field, such as phone_number, can allow null until a value is provided.', 'A required field, such as a primary key, must never be null.', 'A schema adds a NOT NULL rule wherever a value should always be present.'] },
       { type: 'table', caption: 'Compare requiredness', columns: ['Field', 'Can be missing?', 'Why'], rows: [['member_id', 'No', 'It is the primary key and must identify every row.'], ['phone_number', 'Yes', 'A member may not have given one yet.'], ['returned_date', 'Yes', 'Unknown until the book comes back.']] },
-      { type: 'callout', title: 'Null is different from a known zero', content: 'If a books table records available_copies as 0, that is a known count, not a missing value. Null should be reserved for “not known,” never used as a stand-in for a real zero.' },
+      { type: 'tip', title: 'Null is different from a known zero', content: 'If a books table records available_copies as 0, that is a known count, not a missing value. Null should be reserved for “not known,” never used as a stand-in for a real zero.' },
       { type: 'text', content: 'This distinction matters for the next lesson. A primary key must identify every row, so it can never be null — one more reason member_id and book_id are dependable identifiers.' },
+      { type: 'list', title: 'Choose the honest value', items: ['Use null when the value is unknown or does not apply yet.', 'Use 0 when a quantity is known to be zero.', 'Use empty text only when an intentionally blank text value has a real meaning.', 'Add NOT NULL when the record would be incomplete without the field.'] },
     ],
     exercises: [
       {
@@ -313,7 +317,7 @@ export const lessons: Lesson[] = [
     id: 'primary-keys', moduleId: 'keys', title: 'Identify every record',
     description: 'See how a primary key gives each row a reliable identity.',
     objective: 'Explain why a primary key must identify each row uniquely.',
-    duration: '8 min', prerequisite: 'null-values', xp: 20,
+    duration: '9 min', prerequisite: 'null-values', xp: 20,
     blocks: [
       { type: 'text', content: 'A table can contain records that look similar. To update, connect, or retrieve one exact record, the database needs a reliable way to identify it.' },
       { type: 'table', caption: 'members · Each member has a unique member_id', columns: ['member_id', 'name', 'year_group'], rows: [['M101', 'Ada Okafor', '10'], ['M102', 'Sam Chen', '10'], ['M103', 'Ada Okafor', '11']] },
@@ -324,6 +328,7 @@ export const lessons: Lesson[] = [
       { type: 'callout', title: 'Unique is necessary, but meaning matters too', content: 'A useful key should stay stable for the life of the record. A changeable value such as a name or email address can create unnecessary work when other records refer to it.' },
       { type: 'text', content: 'Some tables use a generated identifier such as member_id. Other tables use a combination of columns when that combination naturally identifies one record. In both cases, the declared primary key enforces uniqueness and prevents null key values.' },
       { type: 'text', content: 'A table can have other unique fields as well. For example, a school might require every active email address to be unique. That does not make every unique field the primary key: the schema still chooses one primary key as the table’s main row identifier.' },
+      { type: 'tip', title: 'A key should outlive ordinary changes', content: 'A member can change their name, email address, or year group while remaining the same member. A stable member_id lets those details change without breaking loans and other records that refer to that person.' },
     ],
     exercises: [
       {
@@ -377,7 +382,7 @@ export const lessons: Lesson[] = [
     id: 'foreign-keys', moduleId: 'keys', title: 'Connect related records',
     description: 'Use foreign keys to connect loans, books, and members.',
     objective: 'Recognize a foreign key and the record it references.',
-    duration: '8 min', prerequisite: 'primary-keys', xp: 20,
+    duration: '9 min', prerequisite: 'primary-keys', xp: 20,
     blocks: [
       { type: 'text', content: 'Libraries store books, members, and loans in separate tables. A loan still needs to say which member borrowed which book. Foreign keys create those connections.' },
       { type: 'table', caption: 'loans · Keys connect each loan to existing records', columns: ['loan_id', 'book_id', 'member_id', 'due_date'], rows: [['L501', '101', 'M102', '2026-09-18'], ['L502', '103', 'M101', '2026-09-20']] },
@@ -389,6 +394,7 @@ export const lessons: Lesson[] = [
       { type: 'text', content: 'A foreign-key column is not automatically unique. Sam Chen can borrow several books, so M102 may appear in several loan records. Each occurrence still points back to the same member row.' },
       { type: 'text', content: 'A foreign key may allow null unless the column also has a NOT NULL rule. When a non-null value is present, it must match a referenced key. Our completed loan records require both a member and a book, so the library would normally make those connections required.' },
       { type: 'callout', title: 'Primary and foreign keys do different jobs', content: 'loan_id identifies one loan. member_id and book_id connect that loan to records in other tables. A column can participate in different key roles depending on the table design.' },
+      { type: 'list', title: 'When a referenced record changes', items: ['Changing a non-key detail, such as a member’s name, leaves the relationship intact.', 'Deleting a referenced member while loans still point to it should be rejected or handled by an explicit rule.', 'Automatic cascading can be useful, but it should be chosen deliberately because it changes related records too.'] },
     ],
     exercises: [
       {
@@ -452,7 +458,7 @@ export const lessons: Lesson[] = [
     id: 'composite-keys', moduleId: 'keys', title: 'One key, more than one column',
     description: 'See how a linking table can need two columns working together as its key.',
     objective: 'Recognize when a primary key must combine more than one column.',
-    duration: '7 min', prerequisite: 'foreign-keys', xp: 20,
+    duration: '8 min', prerequisite: 'foreign-keys', xp: 20,
     blocks: [
       { type: 'text', content: 'Some books have more than one author, and an author can write more than one book. A book_authors table can record each book–author pairing as its own row.' },
       { type: 'table', caption: 'book_authors · Each row pairs one book with one author', columns: ['book_id', 'author_id'], rows: [['101', 'A12'], ['101', 'A19'], ['102', 'A12']] },
@@ -462,6 +468,7 @@ export const lessons: Lesson[] = [
       { type: 'table', caption: 'Compare candidate keys', columns: ['Option', 'Unique alone?', 'Good primary key?'], rows: [['book_id', 'No', 'No'], ['author_id', 'No', 'No'], ['(book_id, author_id) together', 'Yes', 'Yes']] },
       { type: 'callout', title: 'A composite key is still one primary key', content: 'A table has exactly one primary key, whether it spans one column or several declared together. Here, that single key happens to be made of two columns.' },
       { type: 'text', content: 'book_id and author_id are still foreign keys as well, each pointing to its own referenced table. In book_authors, the two columns do two jobs at once: together they identify the row, and individually they connect it to a specific book and a specific author.' },
+      { type: 'tip', title: 'Keep the combination minimal', content: 'If (book_id, author_id) already identifies a pairing, adding another column to the primary key would not make it more correct. A composite key should contain every column needed for uniqueness and no unrelated extras.' },
     ],
     exercises: [
       {
@@ -515,7 +522,7 @@ export const lessons: Lesson[] = [
     id: 'one-to-many', moduleId: 'relationships', title: 'When one connects to many',
     description: 'See how one member can have many loans.',
     objective: 'Identify a one-to-many relationship and know which table holds the foreign key.',
-    duration: '7 min', prerequisite: 'composite-keys', xp: 20,
+    duration: '8 min', prerequisite: 'composite-keys', xp: 20,
     blocks: [
       { type: 'text', content: 'Tables rarely stand alone. loans already hinted at this: one member can have several loans, but each loan belongs to exactly one member. This pattern is called a one-to-many relationship.' },
       { type: 'table', caption: 'members · One member can have several loans', columns: ['member_id', 'name'], rows: [['M101', 'Ada Okafor'], ['M102', 'Sam Chen']] },
@@ -525,6 +532,7 @@ export const lessons: Lesson[] = [
       { type: 'list', title: 'Spot a one-to-many relationship', items: ['Look for a foreign key column referencing another table’s primary key.', 'The table holding the foreign key is the “many” side.', 'The referenced table is the “one” side.', 'The same referenced key value can appear in more than one row of the “many” table.'] },
       { type: 'callout', title: 'Why not store it the other way around', content: 'A members row cannot hold a growing list of loan_ids in a single field without breaking the one-value-per-field rule from earlier. Keeping loans as its own table with a foreign key handles any number of loans cleanly.' },
       { type: 'text', content: 'Books and loans share this pattern too: one book can appear in many loans over time as it is borrowed, returned, and borrowed again, while each loan still names exactly one book.' },
+      { type: 'list', title: 'Test the relationship with two questions', items: ['For one member, how many loan records may exist? Potentially many.', 'For one loan, how many members may it belong to? Exactly one.', 'If the answers are “many” and “one,” place the foreign key on the record-by-record many side.'] },
     ],
     exercises: [
       {
@@ -578,16 +586,16 @@ export const lessons: Lesson[] = [
     id: 'one-to-one', moduleId: 'relationships', title: 'When one connects to exactly one',
     description: 'See when a table is split into two, matched one-to-one.',
     objective: 'Recognize a one-to-one relationship and why a table might be split this way.',
-    duration: '6 min', prerequisite: 'one-to-many', xp: 20,
+    duration: '7 min', prerequisite: 'one-to-many', xp: 20,
     blocks: [
-      { type: 'text', content: 'Some relationships are narrower than one-to-many: exactly one record on each side. The library issues each member exactly one active membership card, and each card belongs to exactly one member.' },
+      { type: 'text', content: 'Some relationships are narrower than one-to-many: exactly one record on each side. The library issues each member exactly one active membership card, and each card belongs to exactly one member. This shape lets the database enforce a true pair rather than a growing collection.' },
       { type: 'table', caption: 'members · Core member details', columns: ['member_id', 'name'], rows: [['M101', 'Ada Okafor'], ['M102', 'Sam Chen']] },
       { type: 'table', caption: 'membership_cards · One card per member', columns: ['card_id', 'member_id', 'issued_on'], rows: [['C1', 'M101', '2025-01-10'], ['C2', 'M102', '2025-03-02']] },
       { type: 'callout', title: 'member_id is unique here too', content: 'Unlike loans.member_id, membership_cards.member_id does not repeat: each member_id value appears in at most one card row, because a member holds exactly one active card.' },
       { type: 'text', content: 'This is what makes the relationship one-to-one rather than one-to-many: the foreign key column itself is also constrained to be unique, so it cannot point back to the same member more than once.' },
       { type: 'list', title: 'Why split the data into two tables', items: ['Keep optional or occasional information out of the main table.', 'Group rarely-used fields together without adding empty columns to every member row.', 'Apply different rules or permissions to the separate table if needed.'] },
       { type: 'table', caption: 'Compare the two relationship shapes', columns: ['Relationship', 'Foreign key column', 'Can the FK value repeat?'], rows: [['One-to-many (loans → members)', 'member_id', 'Yes'], ['One-to-one (membership_cards → members)', 'member_id', 'No']] },
-      { type: 'callout', title: 'One-to-one is the least common shape', content: 'Most connected data fits one-to-many or many-to-many. One-to-one is used deliberately, often to separate optional or sensitive information, rather than as a default choice.' },
+      { type: 'tip', title: 'One-to-one has two decisions', content: 'One-to-one is used deliberately, often to separate optional or sensitive information. A unique foreign key limits each member to at most one matching card; NOT NULL or another business rule decides whether every member must have one. Cardinality and optional participation are related, but not identical.' },
     ],
     exercises: [
       {
@@ -641,7 +649,7 @@ export const lessons: Lesson[] = [
     id: 'many-to-many', moduleId: 'relationships', title: 'When many connect to many',
     description: 'Revisit book_authors to see a full many-to-many relationship.',
     objective: 'Explain why a many-to-many relationship needs its own linking table.',
-    duration: '8 min', prerequisite: 'one-to-one', xp: 20,
+    duration: '9 min', prerequisite: 'one-to-one', xp: 20,
     blocks: [
       { type: 'text', content: 'The Keys module introduced book_authors to explain composite keys. Now we can name what it represents: a many-to-many relationship between books and authors.' },
       { type: 'table', caption: 'books · Some books have more than one author', columns: ['book_id', 'title'], rows: [['101', 'The River Journey'], ['102', 'A Map of Stars']] },
@@ -652,6 +660,7 @@ export const lessons: Lesson[] = [
       { type: 'list', title: 'Recognize a many-to-many relationship', items: ['One book can relate to many authors, and one author can relate to many books.', 'Neither original table can hold the connection with a single foreign key column.', 'A linking table sits between them, with a foreign key to each side.', 'The linking table’s primary key is usually the composite of both foreign keys.'] },
       { type: 'table', caption: 'Compare all three relationship shapes', columns: ['Relationship', 'Example', 'How it’s stored'], rows: [['One-to-one', 'members ↔ membership_cards', 'A unique foreign key on one side'], ['One-to-many', 'members ↔ loans', 'An ordinary foreign key on the many side'], ['Many-to-many', 'books ↔ authors', 'A linking table with a foreign key to each side']] },
       { type: 'callout', title: 'The linking table is a real table', content: 'book_authors is not a special kind of object; it is an ordinary table whose only job is to record which books connect to which authors.' },
+      { type: 'tip', title: 'A relationship can have its own details', content: 'A linking table can store facts about the connection itself. book_authors might add contribution_role to record whether an author wrote, edited, or illustrated that particular book. That fact belongs to the pairing, not to either record alone.' },
     ],
     exercises: [
       {
@@ -714,7 +723,7 @@ export const lessons: Lesson[] = [
     id: 'why-normalise', moduleId: 'normalisation', title: 'The trouble with duplicate data',
     description: 'See what goes wrong when one table tries to hold everything.',
     objective: 'Identify problems caused by repeating the same data across rows.',
-    duration: '7 min', prerequisite: 'many-to-many', xp: 20,
+    duration: '8 min', prerequisite: 'many-to-many', xp: 20,
     blocks: [
       { type: 'text', content: 'Splitting data into books, members, and loans might look like extra effort compared with one big table. This lesson shows why that extra structure prevents real problems.' },
       { type: 'table', caption: 'loan_records · One flattened table repeats member and book details', columns: ['loan_id', 'member_name', 'book_title', 'due_date'], rows: [['L501', 'Sam Chen', 'The River Journey', '2026-09-18'], ['L502', 'Ada Okafor', 'The Hidden Garden', '2026-09-20'], ['L503', 'Ada Okafor', 'A Map of Stars', '2026-09-22']] },
@@ -724,6 +733,7 @@ export const lessons: Lesson[] = [
       { type: 'table', caption: 'Split the same information across tables', columns: ['Table', 'What it stores'], rows: [['members', 'Each member’s details, stored once'], ['books', 'Each book’s details, stored once'], ['loans', 'Which member borrowed which book, referencing both by key']] },
       { type: 'callout', title: 'Normalisation is a set of rules for this splitting', content: 'Normal forms give a precise way to decide how far to split a table so that each fact is stored in exactly one place. The next lessons introduce the first three of these rules.' },
       { type: 'text', content: 'The books, members, and loans tables used throughout this course already follow these rules, which is part of why they avoid the problems shown above.' },
+      { type: 'list', title: 'Group facts by what they describe', items: ['Member facts, such as name and year group, belong in members.', 'Book facts, such as title and publication year, belong in books.', 'Borrowing facts, such as member, book, and due date, belong in loans.', 'Connect these subjects with keys instead of repeating their descriptive details.'] },
     ],
     exercises: [
       {
@@ -777,7 +787,7 @@ export const lessons: Lesson[] = [
     id: 'first-normal-form', moduleId: 'normalisation', title: 'First normal form: one value per cell',
     description: 'Fix a books table that crams several authors into one field.',
     objective: 'Recognize a first normal form violation and how to correct it.',
-    duration: '6 min', prerequisite: 'why-normalise', xp: 20,
+    duration: '7 min', prerequisite: 'why-normalise', xp: 20,
     blocks: [
       { type: 'text', content: 'First normal form, or 1NF, is the most basic rule: every field should hold a single, atomic value, not a list of values or a repeating group.' },
       { type: 'table', caption: 'books · A 1NF violation', columns: ['book_id', 'title', 'authors'], rows: [['101', 'The River Journey', 'Noor Aziz, Femi Bello'], ['102', 'A Map of Stars', 'Noor Aziz']] },
@@ -787,6 +797,7 @@ export const lessons: Lesson[] = [
       { type: 'list', title: 'Signs a table might violate 1NF', items: ['A field contains a comma-separated or delimited list of values.', 'A field’s meaning changes depending on how many items it holds.', 'Answering “how many X does this row have” requires parsing text instead of counting rows.'] },
       { type: 'callout', title: '1NF is about shape, not meaning', content: '1NF does not ask whether the data is organized well overall; it only asks whether each field holds one atomic value. The next lesson looks at deeper duplication problems that 1NF alone does not catch.' },
       { type: 'text', content: 'Every table used so far in this course — books, members, loans, and book_authors — already satisfies 1NF: each field holds exactly one value.' },
+      { type: 'tip', title: 'Atomic depends on the job', content: 'A full name can be one value when the system only displays it. If the system must sort by family name or address people by given name, separate fields may be more useful. “One value” should match how the data needs to be used.' },
     ],
     exercises: [
       {
@@ -840,7 +851,7 @@ export const lessons: Lesson[] = [
     id: 'second-third-normal-form', moduleId: 'normalisation', title: 'Removing partial and indirect dependencies',
     description: 'Take normalisation further with 2NF and 3NF, at an introductory level.',
     objective: 'Recognize a partial dependency and a transitive dependency in a table.',
-    duration: '8 min', prerequisite: 'first-normal-form', xp: 20,
+    duration: '9 min', prerequisite: 'first-normal-form', xp: 20,
     blocks: [
       { type: 'text', content: '1NF fixes repeating groups inside one field. Second and third normal form look at how non-key fields relate to the primary key itself, at an introductory level.' },
       { type: 'table', caption: 'loan_items · A composite key, with a partial dependency', columns: ['loan_id', 'book_id', 'book_title', 'member_name'], rows: [['L601', '101', 'The River Journey', 'Sam Chen'], ['L601', '103', 'The Hidden Garden', 'Sam Chen'], ['L602', '102', 'A Map of Stars', 'Ada Okafor']] },
@@ -851,6 +862,7 @@ export const lessons: Lesson[] = [
       { type: 'text', content: 'The fix again follows a familiar pattern: member_year_group belongs in the members table, keyed by member_id, rather than repeated inside every loan row that mentions that member.' },
       { type: 'list', title: 'Introductory 2NF and 3NF checklist', items: ['Identify the whole primary key, not just part of it.', 'Ask whether each non-key field depends on the entire key (2NF).', 'Ask whether each non-key field depends directly on the key, rather than on another non-key field (3NF).', 'Move any field that fails these checks into the table where it truly belongs.'] },
       { type: 'callout', title: 'The books, members, and loans tables already satisfy this', content: 'book_title lives only in books, keyed by book_id. member_year_group lives only in members, keyed by member_id. loans stores only facts that depend on the whole loan_id: which book, which member, and which due date.' },
+      { type: 'list', title: 'A safe way to split a table', items: ['Identify the repeated fact and the key it truly depends on.', 'Move that fact into the table identified by that key.', 'Leave the key behind as a foreign key so the records stay connected.', 'Check that a JOIN can reconstruct the information when it is needed.'] },
     ],
     exercises: [
       {
@@ -913,7 +925,7 @@ export const lessons: Lesson[] = [
     id: 'entities-and-attributes', moduleId: 'er-modelling', title: 'Entities, attributes, and diagrams',
     description: 'See how a table becomes a box in an entity-relationship diagram.',
     objective: 'Recognize an entity, an attribute, and a relationship line in an ER diagram.',
-    duration: '6 min', prerequisite: 'second-third-normal-form', xp: 20,
+    duration: '7 min', prerequisite: 'second-third-normal-form', xp: 20,
     blocks: [
       { type: 'text', content: 'We have been reading tables directly. An ER diagram gives the same information a different shape: a box for each kind of thing, with lines showing how the boxes connect. This lesson introduces that shape before the next lesson asks you to build one.' },
       { type: 'table', caption: 'books · The table view you already know', columns: ['book_id', 'title', 'publication_year'], rows: [['101', 'The River Journey', '2021'], ['102', 'A Map of Stars', '2019']] },
@@ -922,7 +934,8 @@ export const lessons: Lesson[] = [
       { type: 'table', caption: 'Attributes are the same fields you already know', columns: ['Table view', 'Diagram view'], rows: [['A column: book_id', 'An attribute: book_id'], ['A column: title', 'An attribute: title'], ['A column: publication_year', 'An attribute: publication_year']] },
       { type: 'callout', title: 'Lines represent relationships', content: 'A line drawn between two entity boxes represents a relationship between them — the same one-to-one, one-to-many, or many-to-many relationships already covered. The diagram does not introduce a new kind of relationship; it draws the ones you already know.' },
       { type: 'text', content: 'For example, a line between Book and Author labeled “many-to-many” means exactly what it meant in the Relationships module: one book can have many authors, and one author can write many books. The diagram is a picture of that same fact, not a new rule to learn.' },
-      { type: 'callout', title: 'What a diagram leaves out', content: 'An ER diagram at this level does not show individual records, exact data types, or sample values — it shows the shape of the data: what entities exist, what attributes they have, and how they connect.' },
+      { type: 'tip', title: 'What a diagram leaves out', content: 'An ER diagram at this level does not show individual records, exact data types, or sample values — it shows the shape of the data: what entities exist, what attributes they have, and how they connect.' },
+      { type: 'list', title: 'Make the diagram easy to read', items: ['Use a singular noun for each entity, such as Book or Member.', 'Include the identifying attribute so each entity has a clear key.', 'Keep attributes inside their entity and relationship lines between entities.', 'Use the same names in the diagram and the schema to avoid translation errors.'] },
     ],
     exercises: [
       {
@@ -974,15 +987,15 @@ export const lessons: Lesson[] = [
   },
   {
     id: 'build-your-first-er-diagram', moduleId: 'er-modelling', title: 'Build your first ER diagram',
-    description: 'Build three diagrams, each for a relationship you already understand.',
+    description: 'Build four diagrams from relationships you already understand.',
     objective: 'Construct a relationship between two entities and choose its correct cardinality.',
-    duration: '11 min', prerequisite: 'entities-and-attributes', xp: 20,
+    duration: '12 min', prerequisite: 'entities-and-attributes', xp: 20,
     blocks: [
       { type: 'text', content: 'You have seen what an entity box and a relationship line represent. Now it is time to build a few diagrams, each for a relationship you already worked out in an earlier lesson.' },
       { type: 'callout', title: 'Draw the relationship, then name it', content: 'Building a diagram has two steps: connect the two entities that are related, then choose the cardinality that describes their relationship.' },
       { type: 'list', title: 'A quick recap of cardinality', items: ['One-to-one: each side matches at most one record on the other side.', 'One-to-many: one record on one side can match many records on the other side.', 'Many-to-many: records on both sides can match many records on the other — usually needing a linking table, as book_authors did.'] },
       { type: 'list', title: 'Before you connect any pair', items: ['Decide whether the two entities shown are related at all.', 'Decide whether their relationship is one-to-one, one-to-many, or many-to-many.', 'A relationship line by itself is incomplete without a cardinality label.'] },
-      { type: 'callout', title: 'Two ways to connect', content: 'Drag from one entity box to the other to draw the connection, or use the “Connect” control below the diagram — both do the same thing.' },
+      { type: 'tip', title: 'Check and adjust your connection', content: 'Drag between entity boxes or use the “Connect” control; both do the same thing. Then say the relationship in both directions. “One member can have many loans” and “each loan belongs to one member” should both agree with the label.' },
     ],
     exercises: [
       {
@@ -1018,21 +1031,35 @@ export const lessons: Lesson[] = [
         correctCardinality: 'Many-to-many',
         explanation: 'One book can have many authors, and one author can write many books — this is the same many-to-many relationship book_authors already models.',
       },
+      {
+        kind: 'er-construction', id: 'connect-book-and-loan',
+        prompt: 'Connect Book and Loan, then choose the relationship they have over time.',
+        entities: [
+          { id: 'book', name: 'Book', attributes: ['book_id', 'title'] },
+          { id: 'loan', name: 'Loan', attributes: ['loan_id', 'book_id', 'due_date'] },
+        ],
+        cardinalityOptions: ['One-to-one', 'One-to-many', 'Many-to-many'],
+        correctCardinality: 'One-to-many',
+        explanation: 'One book can appear in many loan records over time, while each loan refers to exactly one book. loans.book_id places the foreign key on the many side.',
+      },
     ],
   },
   {
     id: 'write-your-first-query', moduleId: 'sql-basics', title: 'Write your first query',
     description: 'Select, filter, and order rows from the practice dataset.',
     objective: 'Write a SELECT query using FROM, WHERE, and ORDER BY.',
-    duration: '10 min', prerequisite: 'build-your-first-er-diagram', xp: 20,
+    duration: '12 min', prerequisite: 'build-your-first-er-diagram', xp: 20,
     blocks: [
       { type: 'text', content: 'Every table you have studied so far can be queried directly with SQL. A query describes what you want; the database decides how to fetch it.' },
       { type: 'table', caption: 'books · The practice dataset', columns: ['book_id', 'title', 'publication_year'], rows: [['101', 'The River Journey', '2021'], ['102', 'A Map of Stars', '2019'], ['103', 'The Hidden Garden', '2023']] },
+      { type: 'table', caption: 'loans · A second table to query', columns: ['loan_id', 'book_id', 'member_id', 'due_date'], rows: [['L501', '101', 'M102', '2026-09-18'], ['L502', '103', 'M101', '2026-09-20'], ['L503', '102', 'M101', '2026-09-22']] },
       { type: 'callout', title: 'SELECT and FROM', content: 'Every query starts by naming which columns you want (SELECT) and which table they come from (FROM). SELECT title, publication_year FROM books; returns just those two columns for every book.' },
       { type: 'text', content: 'A query does not need to return every column, and it does not need to return them in the table’s original order — it returns exactly the columns you list, in the order you list them.' },
       { type: 'callout', title: 'WHERE narrows the rows', content: 'SELECT and FROM decide which columns to return; WHERE decides which rows. SELECT loan_id FROM loans WHERE member_id = \'M101\'; returns only the loans belonging to that one member.' },
       { type: 'list', title: 'Comparing values in WHERE', items: ['Text values are written in single quotes, such as \'M101\'.', 'Numbers are written without quotes, such as 2021.', 'WHERE is checked one row at a time; a row is included only if the condition is true for that row.'] },
       { type: 'callout', title: 'ORDER BY controls the sequence', content: 'Without ORDER BY, a query does not promise any particular row order. Adding ORDER BY due_date returns the same rows sorted from earliest to latest due date.' },
+      { type: 'callout', title: 'ASC or DESC chooses the direction', content: 'ORDER BY due_date uses ascending order by default, from earliest to latest. Add DESC for the reverse: ORDER BY due_date DESC. The direction changes presentation, not which rows match the query.' },
+      { type: 'list', title: 'Build and debug one clause at a time', items: ['Start with SELECT and FROM, then run the query.', 'Add WHERE and confirm the remaining rows.', 'Add ORDER BY last and check the sequence.', 'Read an error from the named clause instead of rewriting the whole query at once.'] },
       { type: 'text', content: 'These four keywords — SELECT, FROM, WHERE, and ORDER BY — combine into most of the queries you will write. Each challenge below starts with a working query; edit it to match the prompt, then run it.' },
     ],
     exercises: [
@@ -1060,20 +1087,32 @@ export const lessons: Lesson[] = [
         expectedResult: [['L501', '2026-09-18'], ['L502', '2026-09-20'], ['L503', '2026-09-22']],
         explanation: 'SELECT loan_id, due_date FROM loans ORDER BY due_date; sorts the rows by due_date — this challenge checks the order, not only which rows are returned.',
       },
+      {
+        kind: 'sql-query', id: 'filter-and-order-member-loans',
+        prompt: 'Find member M101’s loans and list loan_id with due_date from latest due date to earliest.',
+        starterQuery: "SELECT loan_id, due_date\nFROM loans\nWHERE member_id = 'M101';",
+        orderMatters: true,
+        expectedResult: [['L503', '2026-09-22'], ['L502', '2026-09-20']],
+        explanation: "SELECT loan_id, due_date FROM loans WHERE member_id = 'M101' ORDER BY due_date DESC; combines filtering and reverse ordering in one query.",
+      },
     ],
   },
   {
     id: 'query-related-tables', moduleId: 'sql-relationships', title: 'Query related tables',
     description: 'Join loans and books to answer a real question.',
     objective: 'Write a query that joins two tables, with and without a WHERE filter.',
-    duration: '9 min', prerequisite: 'write-your-first-query', xp: 20,
+    duration: '12 min', prerequisite: 'write-your-first-query', xp: 20,
     blocks: [
       { type: 'text', content: 'A query is not limited to one table. JOIN connects rows from two tables using the same foreign-key relationship already covered — no new relationship concept, just a new way to read one.' },
       { type: 'callout', title: 'JOIN follows a foreign key', content: 'SELECT loan_id, title FROM loans JOIN books ON loans.book_id = books.book_id; matches each loan to the book it references, using exactly the relationship loans.book_id already points to.' },
       { type: 'table', caption: 'loans · Each row already points to a book', columns: ['loan_id', 'book_id', 'member_id', 'due_date'], rows: [['L501', '101', 'M102', '2026-09-18'], ['L502', '103', 'M101', '2026-09-20'], ['L503', '102', 'M101', '2026-09-22']] },
+      { type: 'table', caption: 'books · The referenced book records', columns: ['book_id', 'title', 'publication_year'], rows: [['101', 'The River Journey', '2021'], ['102', 'A Map of Stars', '2019'], ['103', 'The Hidden Garden', '2023']] },
+      { type: 'table', caption: 'members · The referenced member records', columns: ['member_id', 'name', 'year_group'], rows: [['M101', 'Ada Okafor', '10'], ['M102', 'Sam Chen', '10'], ['M103', 'Ada Okafor', '11']] },
       { type: 'text', content: 'The ON clause states which columns must match. Here, loans.book_id must equal books.book_id — the same foreign-key relationship taught when loans first connected to books.' },
       { type: 'list', title: 'Reading a JOIN', items: ['Start with the two tables named after FROM and JOIN.', 'The ON clause is the matching rule, usually a foreign key equal to the primary key it references.', 'The result has one row per matching pair, combining columns from both tables.'] },
       { type: 'callout', title: 'JOIN and WHERE work together', content: 'A JOIN can still be filtered with WHERE, exactly like a single-table query. Combine them to answer a more specific question, such as which books one particular member currently has on loan.' },
+      { type: 'tip', title: 'Use table names when a column could be ambiguous', content: 'Both loans and books contain book_id. Writing loans.book_id and books.book_id makes the matching rule explicit. Qualified names also help when selecting fields that share a name across tables.' },
+      { type: 'list', title: 'Build a longer join safely', items: ['Join the first two tables and inspect the result.', 'Add the next JOIN using its own key match.', 'Select only the columns needed for the question.', 'Filter or order the combined rows after the relationships are correct.'] },
       { type: 'text', content: 'Each challenge below starts with a working join; edit it to match the prompt, then run it.' },
     ],
     exercises: [
@@ -1092,6 +1131,22 @@ export const lessons: Lesson[] = [
         orderMatters: false,
         expectedResult: [['L502', 'The Hidden Garden'], ['L503', 'A Map of Stars']],
         explanation: 'Joining loans to books gives each loan its book title, and WHERE loans.member_id = \'M101\' narrows the result to that member’s loans, just like WHERE did in a single-table query.',
+      },
+      {
+        kind: 'sql-query', id: 'join-loans-and-members',
+        prompt: 'List each loan_id with the name of the member who borrowed it by joining loans and members.',
+        starterQuery: 'SELECT *\nFROM loans\nJOIN members ON loans.member_id = members.member_id;',
+        orderMatters: false,
+        expectedResult: [['L501', 'Sam Chen'], ['L502', 'Ada Okafor'], ['L503', 'Ada Okafor']],
+        explanation: 'SELECT loan_id, name FROM loans JOIN members ON loans.member_id = members.member_id; follows the member foreign key and returns the borrower for each loan.',
+      },
+      {
+        kind: 'sql-query', id: 'join-three-tables',
+        prompt: 'Build a complete loan summary with loan_id, member name, and book title. Join loans to members and books, then order by loan_id.',
+        starterQuery: 'SELECT loan_id\nFROM loans\nJOIN members ON loans.member_id = members.member_id;',
+        orderMatters: true,
+        expectedResult: [['L501', 'Sam Chen', 'The River Journey'], ['L502', 'Ada Okafor', 'The Hidden Garden'], ['L503', 'Ada Okafor', 'A Map of Stars']],
+        explanation: 'Join members through loans.member_id and books through loans.book_id, select loan_id, name, and title, then ORDER BY loan_id. Building the joins one at a time keeps the query understandable.',
       },
     ],
   },

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowCounterClockwise, Check, Lightbulb, LockKey, X } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowRight, ArrowCounterClockwise, CaretDown, Check, Lightbulb, LockKey, X } from '@phosphor-icons/react'
 import { decodeMatchingAnswer, encodeMatchingAnswer, modules, type Lesson, type LessonBlock } from '@/lib/curriculum'
 import { isUnlocked, nextLesson, type Attempt } from '@/lib/progression'
 import { ErConstructionQuestion } from './er-canvas'
@@ -29,6 +29,13 @@ function TableBlock({ block }: { block: Extract<LessonBlock, { type: 'table' }> 
     <table><caption>{block.caption}</caption><thead><tr>{block.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
       <tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table>
   </div>
+}
+
+function TipBlock({ block }: { block: Extract<LessonBlock, { type: 'tip' }> }) {
+  return <details className="lesson-tip">
+    <summary><span className="tip-summary"><Lightbulb size={20} /><span><small>Optional tip</small><strong>{block.title}</strong></span></span><CaretDown className="tip-caret" size={18} /></summary>
+    <p>{block.content}</p>
+  </details>
 }
 
 export function LessonPlayer({ lesson }: { lesson: Lesson }) {
@@ -127,7 +134,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     {failedAction === 'open' && actionError && <div className="inline-save-error" role="alert"><span>{actionError} Resume tracking is not updated yet.</span><button className="text-link" disabled={busy} onClick={retryOpen}>{busy ? 'Saving…' : 'Retry save'}</button></div>}
     {step === 'learn' && <>
       <header className="lesson-heading"><p className="eyebrow">01 · Understand the idea</p><h1 ref={heading} tabIndex={-1}>{lesson.title}</h1><p className="objective"><strong>Your goal</strong>{lesson.objective}</p></header>
-      <div className="lesson-blocks">{lesson.blocks.map((block, index) => block.type === 'text' ? <p key={index}>{block.content}</p> : block.type === 'callout' ? <aside key={index} className="concept-callout"><Lightbulb size={23} /><div><h2>{block.title}</h2><p>{block.content}</p></div></aside> : block.type === 'list' ? <div key={index} className="concept-list"><h2>{block.title}</h2><ul>{block.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul></div> : <TableBlock key={index} block={block} />)}</div>
+      <div className="lesson-blocks">{lesson.blocks.map((block, index) => block.type === 'text' ? <p key={index}>{block.content}</p> : block.type === 'callout' ? <aside key={index} className="concept-callout"><Lightbulb size={23} /><div><h2>{block.title}</h2><p>{block.content}</p></div></aside> : block.type === 'tip' ? <TipBlock key={index} block={block} /> : block.type === 'list' ? <div key={index} className="concept-list"><h2>{block.title}</h2><ul>{block.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul></div> : <TableBlock key={index} block={block} />)}</div>
       <div className="lesson-actions"><span>No timer. Take a moment to explore.</span><button className="button primary" disabled={busy} onClick={startCheck}>{busy ? 'Preparing check…' : 'Try a quick check'}<ArrowRight size={18} /></button></div>
     </>}
     {step === 'check' && <>

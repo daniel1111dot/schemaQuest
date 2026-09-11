@@ -261,6 +261,18 @@ tr:last-child td { border-bottom: 0; }
 .concept-callout > svg { flex-shrink: 0; margin-top: 2px; color: var(--warning); }
 .concept-callout h2 { font-size: 16px; }
 .concept-callout p { margin-top: 5px; color: #5d523a; font-size: 13px; }
+.lesson-tip { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.lesson-tip summary { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; cursor: pointer; list-style: none; }
+.lesson-tip summary::-webkit-details-marker { display: none; }
+.lesson-tip summary:focus-visible { border-radius: 15px; outline: 3px solid var(--violet); outline-offset: 3px; }
+.tip-summary { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.tip-summary > svg { flex-shrink: 0; color: var(--warning); }
+.tip-summary span { display: flex; flex-direction: column; min-width: 0; }
+.tip-summary small { color: var(--muted-ink); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tip-summary strong { margin-top: 1px; color: var(--ink); font-size: 14px; }
+.tip-caret { flex-shrink: 0; color: var(--muted-ink); transition: transform .18s ease; }
+.lesson-tip[open] .tip-caret { transform: rotate(180deg); }
+.lesson-tip > p { margin: 0; padding: 0 16px 15px 47px; color: var(--muted-ink); font-size: 13px; }
 .concept-list { padding: 19px; border: 1px solid var(--line-strong); border-radius: 15px; background: var(--paper); }
 .concept-list h2 { font-size: 15px; }
 .concept-list ul { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
